@@ -9801,7 +9801,7 @@ ${(qrCardHtml||bankCardsHtml)?`<div style="margin:10px 44px 0;display:grid;grid-
         if(i===0)url=await window.htmlToImage.toJpeg(p,{...opt,quality:.92}); /* Safari: الرسم الثاني يضمن ظهور الصور والخطوط */
         const L=p.classList.contains('amc-exec-land');if(i)pdf.addPage('a4',L?'landscape':'portrait');pdf.addImage(url,'JPEG',0,0,L?297:210,L?210:297,undefined,'FAST');
       }
-      const name=((window.AMCReportEngine&&window.AMCReportEngine.fileName)||'Assaf_Metals_Crusher_Report').replace(/[^\w؀-ۿ-]+/g,'_')+'.pdf';
+      const name=((window.AMCReportEngine&&window.AMCReportEngine.fileName)||'Assaf_Metals_Crusher_Report').replace(/[^\w؀-ۿ\- ]+/g,'_').replace(/\s+/g,' ').trim()+'.pdf';
       const file=new File([pdf.output('blob')],name,{type:'application/pdf'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){toast('',1);await navigator.share({files:[file],title:document.querySelector('#reportTitle')?.textContent||'تقرير'})}
       else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);toast('تم تنزيل ملف PDF.')}
@@ -10177,4 +10177,25 @@ ${(qrCardHtml||bankCardsHtml)?`<div style="margin:10px 44px 0;display:grid;grid-
 })();
 </script>
 
+<script id="amc-dailybrief-name-v12">
+/* EGO 2026-11-22: اسم ملف التقرير اليومي المختصر عند الحفظ:
+   «التقرير اليومي لكسارة العساف - YYYYMMDD» حسب تاريخ التقرير */
+(function(){
+  function hook(){
+    const E=window.AMCReportEngine;if(!E||!E.build||E.build._amcDbName)return false;
+    const orig=E.build;
+    E.build=function(name,opt){
+      const r=orig.apply(this,arguments);
+      /* المحرك يضع اسماً عاماً بعد البناء؛ نستبدله للتقرير اليومي المختصر فقط */
+      if(name==='DailyBriefTemplate'){
+        const d=String((opt&&(opt.selectedDate||opt.to||opt.from))||'').replace(/-/g,'');
+        E.fileName='التقرير اليومي لكسارة العساف'+(/^\d{8}$/.test(d)?' - '+d:'');
+      }
+      return r;
+    };
+    E.build._amcDbName=1;E.open=(t,o)=>E.build(t,o);return true;
+  }
+  if(!hook()){const t=setInterval(()=>{if(hook())clearInterval(t)},200);setTimeout(()=>clearInterval(t),15000)}
+})();
+</script>
 </html>
