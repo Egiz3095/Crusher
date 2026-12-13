@@ -10191,6 +10191,11 @@ ${(qrCardHtml||bankCardsHtml)?`<div style="margin:10px 44px 0;display:grid;grid-
         const d=String((opt&&(opt.selectedDate||opt.to||opt.from))||'').replace(/-/g,'');
         E.fileName='التقرير اليومي لكسارة العساف'+(/^\d{8}$/.test(d)?' - '+d:'');
       }
+      /* EGO 2026-12-13: التقرير الأسبوعي بنفس النمط مع فترة الأسبوع: «التقرير الأسبوعي لكسارة العساف - من - إلى» */
+      if(name==='WeeklyTemplate'){
+        const f=String((opt&&opt.from)||'').replace(/-/g,''),t=String((opt&&opt.to)||'').replace(/-/g,'');
+        E.fileName='التقرير الأسبوعي لكسارة العساف'+(/^\d{8}$/.test(f)&&/^\d{8}$/.test(t)?' - '+f+' - '+t:'');
+      }
       return r;
     };
     E.build._amcDbName=1;E.open=(t,o)=>E.build(t,o);return true;
