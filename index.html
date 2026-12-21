@@ -2318,7 +2318,7 @@ function buildReport(index){
  if(index===0){body=typeof window.amcExecScreen==='function'?window.amcExecScreen(rev,exp,from,to)+(window.amcExecXScreen?window.amcExecXScreen(rev,exp,from,to):''):executiveScreenSummary(rev,exp,revenue,expenses,qty,net,margin,avg)}
  if(index===1&&["customer","type"].includes(document.getElementById("rRevenueGroup")?.value||"customer")){const g=document.getElementById("rRevenueGroup")?.value||"customer",isCust=g==="customer",keyOf=r=>((isCust?r["اسم العميل"]:r["نوع التحميل"])||"غير محدد").trim()||"غير محدد",pc=(a,b)=>b?((a/b)*100).toFixed(2):"0.00",o={};rev.forEach(r=>{const k=keyOf(r);(o[k]??={sum:0,qty:0,rows:[]});o[k].sum+=parseNum(r["المبلغ"]);o[k].qty+=parseNum(r["الكمية"]);o[k].rows.push(r);});const ents=Object.entries(o).sort((a,b)=>b[1].sum-a[1].sum);const wrap=document.getElementById("rRevItemWrap"),lab=document.getElementById("rRevItemLabel"),sel=document.getElementById("rRevItem");if(wrap)wrap.style.display="";if(lab)lab.textContent=isCust?"العميل":"نوع التحميل";if(sel){const cur=sel.value;sel.innerHTML=`<option value="">${isCust?"كل العملاء":"كل الأنواع"}</option>`+ents.map(([k])=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");sel.value=ents.some(([k])=>k===cur)?cur:"";}const pick=sel?.value||"";const rows=ents.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.rows.length)}</td><td>${num(v.qty)}</td><td>${money(v.sum)}</td><td>${pc(v.sum,revenue)}%</td></tr>`);const details=ents.filter(([k])=>!pick||k===pick).map(([k,v])=>{const list=v.rows.slice().sort((a,b)=>(parseDate(a["التاريخ"])?.getTime()||0)-(parseDate(b["التاريخ"])?.getTime()||0));const tr=list.map((r,i)=>{const q=parseNum(r["الكمية"]),a=parseNum(r["المبلغ"]);return `<tr><td class="nw">${i+1}</td><td class="nw">${esc(fmtDate(r["التاريخ"]))}</td><td class="desc">${esc((isCust?r["نوع التحميل"]:r["اسم العميل"])||"—")}</td><td class="nw">${num(q)}</td><td class="nw">${q?money(a/q):"—"}</td><td class="nw">${money(a)}</td></tr>`;});tr.push(`<tr class="rev-grp-total"><td class="nw"></td><td class="nw"></td><td class="desc">${isCust?"إجمالي العميل":"إجمالي النوع"}</td><td class="nw">${num(v.qty)}</td><td class="nw">${v.qty?money(v.sum/v.qty):"—"}</td><td class="nw">${money(v.sum)}</td></tr>`);return `<details class="report-card rev-grp-card" open><summary><b>${esc(k)}</b><span>${money(v.sum)} SAR • ${pc(v.sum,revenue)}% من الإيرادات • ${num(v.qty)} رد • ${num(v.rows.length)} حركة</span></summary>${table(["م","التاريخ",isCust?"نوع التحميل":"العميل","الكمية","سعر الوحدة","المبلغ (ريال)"],tr)}</details>`;}).join("");body=kpis([["الإيرادات",money(revenue)+" SAR"],["الكمية",num(qty)+" رد"],["متوسط السعر",avg.toFixed(2)+" SAR/رد"],[isCust?"عدد العملاء":"عدد الأنواع",num(ents.length)]])+card(isCust?"الإيرادات حسب العميل":"الإيرادات حسب نوع التحميل",table([isCust?"العميل":"نوع التحميل","عدد الحركات","الكمية","المبلغ (ريال)","النسبة"],rows))+details;}
  else if(index===1){const g=document.getElementById("rRevenueGroup")?.value||"month";const wrap=document.getElementById("rRevItemWrap");if(wrap)wrap.style.display="none";let rows=[];if(g==="customer"){const o={};rev.forEach(r=>{const k=(r["اسم العميل"]||"غير محدد").trim()||"غير محدد";(o[k]??={qty:0,amount:0,count:0});o[k].qty+=parseNum(r["الكمية"]);o[k].amount+=parseNum(r["المبلغ"]);o[k].count++;});rows=Object.entries(o).sort((a,b)=>b[1].amount-a[1].amount).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.qty)}</td><td>${money(v.amount)}</td><td>${num(v.count)}</td></tr>`);body=card("الإيرادات حسب العميل",table(["العميل","الكمية","الإيرادات","العمليات"],rows));}else if(g==="type"){const o={};rev.forEach(r=>{const k=(r["نوع التحميل"]||"غير محدد").trim()||"غير محدد";(o[k]??={qty:0,amount:0});o[k].qty+=parseNum(r["الكمية"]);o[k].amount+=parseNum(r["المبلغ"]);});rows=Object.entries(o).sort((a,b)=>b[1].amount-a[1].amount).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.qty)}</td><td>${money(v.amount)}</td></tr>`);body=card("الإيرادات حسب نوع التحميل",table(["نوع التحميل","الكمية","الإيرادات"],rows));}else if(g==="day"){const o={};rev.forEach(r=>{const d=parseDate(r["التاريخ"]);if(!d)return;const k=dateValue(d);(o[k]??={qty:0,amount:0});o[k].qty+=parseNum(r["الكمية"]);o[k].amount+=parseNum(r["المبلغ"]);});rows=Object.entries(o).sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>`<tr><td>${fmtDate(k)}</td><td>${num(v.qty)}</td><td>${money(v.amount)}</td></tr>`);body=card("الإيرادات اليومية",table(["التاريخ","الكمية","الإيرادات"],rows));}else{const ms=monthlyData(rev,[]);body=card("الإيرادات الشهرية",table(["الشهر","الكمية","الإيرادات"],ms.map(v=>`<tr><td>${v.name}</td><td>${num(v.qty)}</td><td>${money(v.revenue)}</td></tr>`)));}body=kpis([["الإيرادات",money(revenue)+" SAR"],["الكمية",num(qty)+" رد"],["متوسط السعر",avg.toFixed(2)+" SAR/رد"],["عدد العمليات",num(rev.length)]])+body;}
- if(index===2){const catOf=r=>(r["التصنيف"]||"غير مصنف").trim()||"غير مصنف",pc=(a,b)=>b?((a/b)*100).toFixed(2):"0.00",o={};exp.forEach(r=>{const k=catOf(r);(o[k]??={sum:0,rows:[]});o[k].sum+=parseNum(r["المبلغ"]);o[k].rows.push(r);});const ents=Object.entries(o).sort((a,b)=>b[1].sum-a[1].sum);const sel=document.getElementById("rExpCat");if(sel){const cur=sel.value;sel.innerHTML='<option value="">كل التصنيفات</option>'+ents.map(([k])=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");sel.value=ents.some(([k])=>k===cur)?cur:"";}const pick=sel?.value||"";const rows=ents.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.rows.length)}</td><td>${money(v.sum)}</td><td>${pc(v.sum,expenses)}%</td></tr>`);const details=ents.filter(([k])=>!pick||k===pick).map(([k,v])=>{const list=v.rows.slice().sort((a,b)=>(parseDate(a["التاريخ"])?.getTime()||0)-(parseDate(b["التاريخ"])?.getTime()||0));const tr=list.map((r,i)=>`<tr><td class="nw">${i+1}</td><td class="nw">${esc(fmtDate(r["التاريخ"]))}</td><td class="desc">${esc(r["البيان"]||"—")}</td><td class="nw">${money(parseNum(r["المبلغ"]))}</td></tr>`);tr.push(`<tr class="exp-cat-total"><td class="nw"></td><td class="nw"></td><td class="desc">إجمالي التصنيف</td><td class="nw">${money(v.sum)}</td></tr>`);return `<details class="report-card exp-cat-card" open><summary><b>${esc(k)}</b><span>${money(v.sum)} SAR • ${pc(v.sum,expenses)}% من المصروفات • ${num(v.rows.length)} حركة</span></summary>${table(["م","التاريخ","البيان","المبلغ (ريال)"],tr)}</details>`;}).join("");body=kpis([["إجمالي المصروفات",money(expenses)+" SAR"],["عدد الحركات",num(exp.length)],["أكبر بند",ents.length?esc(ents[0][0]):"—"],["متوسط الحركة",exp.length?(expenses/exp.length).toFixed(2):"0.00"]])+card("المصروفات حسب التصنيف",table(["التصنيف","عدد الحركات","المبلغ","النسبة"],rows))+(()=>{const g=window.amcExpGroups?window.amcExpGroups(exp):null;if(!g||!exp.length)return"";if(!g.has)return card("تحليل المصروفات (المعدات، الموردين، ثابت ومتغير)",'<div class="report-empty">الأعمدة الجديدة (المجموعة، المعدة، المورد، ثابت ومتغير) لسه مش واصلة من Apps Script.</div>');return '<div class="amc-exp-break-grid">'+g.groups.map((x,gi)=>`<div class="report-card${gi>=2?" wide":""}"><h3>${x.title}</h3>${table([x.head,"عدد الحركات","المبلغ","النسبة"],x.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${num(r[1])}</td><td>${money(r[2])}</td><td>${pc(r[2],expenses)}%</td></tr>`))}</div>`).join("")+'</div>';})()+details;}
+ if(index===2){const catOf=r=>(r["التصنيف"]||"غير مصنف").trim()||"غير مصنف",pc=(a,b)=>b?((a/b)*100).toFixed(2):"0.00",o={};exp.forEach(r=>{const k=catOf(r);(o[k]??={sum:0,rows:[]});o[k].sum+=parseNum(r["المبلغ"]);o[k].rows.push(r);});const ents=Object.entries(o).sort((a,b)=>b[1].sum-a[1].sum);const sel=document.getElementById("rExpCat");if(sel){const cur=sel.value;sel.innerHTML='<option value="">كل التصنيفات</option>'+ents.map(([k])=>`<option value="${esc(k)}">${esc(k)}</option>`).join("");sel.value=ents.some(([k])=>k===cur)?cur:"";}const pick=sel?.value||"";const rows=ents.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${num(v.rows.length)}</td><td>${money(v.sum)}</td><td>${pc(v.sum,expenses)}%</td></tr>`);const details=ents.filter(([k])=>!pick||k===pick).map(([k,v])=>{const list=v.rows.slice().sort((a,b)=>(parseDate(a["التاريخ"])?.getTime()||0)-(parseDate(b["التاريخ"])?.getTime()||0));const tr=list.map((r,i)=>`<tr><td class="nw">${i+1}</td><td class="nw">${esc(fmtDate(r["التاريخ"]))}</td><td class="desc">${esc(r["البيان"]||"—")}</td><td class="nw">${money(parseNum(r["المبلغ"]))}</td></tr>`);tr.push(`<tr class="exp-cat-total"><td class="nw"></td><td class="nw"></td><td class="desc">إجمالي التصنيف</td><td class="nw">${money(v.sum)}</td></tr>`);return `<details class="report-card exp-cat-card" open><summary><b>${esc(k)}</b><span>${money(v.sum)} SAR • ${pc(v.sum,expenses)}% من المصروفات • ${num(v.rows.length)} حركة</span></summary>${table(["م","التاريخ","البيان","المبلغ (ريال)"],tr)}</details>`;}).join("");body=kpis([["إجمالي المصروفات",money(expenses)+" SAR"],["عدد الحركات",num(exp.length)],["أكبر بند",ents.length?esc(ents[0][0]):"—"],["متوسط الحركة",exp.length?(expenses/exp.length).toFixed(2):"0.00"]])+card("المصروفات حسب التصنيف",table(["التصنيف","عدد الحركات","المبلغ","النسبة"],rows))+(()=>{const g=window.amcExpGroups?window.amcExpGroups(exp):null;if(!g||!exp.length)return"";if(!g.has)return card("تحليل المصروفات (المعدات، الموردين، ثابت ومتغير)",'<div class="report-empty">الأعمدة الجديدة (المجموعة، المعدة، المورد، ثابت ومتغير) لسه مش واصلة من Apps Script.</div>');return '<div class="amc-exp-break-grid">'+g.groups.map((x,gi)=>`<div class="report-card${gi>=2?" wide":""}"><h3>${x.title}</h3>${table([x.head,"عدد الحركات","المبلغ","النسبة"],x.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${num(r[1])}</td><td>${money(r[2])}</td><td>${pc(r[2],expenses)}%</td></tr>`))}</div>`).join("")+'</div>';})()+(window.amcExpInsights?window.amcExpInsightsScreen(window.amcExpInsights(exp,rev,from,to,reportData.exp)):"")+details;}
  if(index===3){/* الأرباح والخسائر — عرض مستقل */const grp=(list,keyOf)=>{const o={};list.forEach(r=>{const k=keyOf(r);o[k]=(o[k]||0)+parseNum(r["المبلغ"]);});return Object.entries(o).sort((a,b)=>b[1]-a[1]);},sh=v=>revenue?(v/revenue*100).toFixed(2)+"%":"—",types=grp(rev,r=>(r["نوع التحميل"]||"غير محدد").trim()||"غير محدد"),cats=grp(exp,r=>(r["التصنيف"]||"غير مصنف").trim()||"غير مصنف");const st=[`<tr class="pnl-sec"><td colspan="3">الإيرادات</td></tr>`,...types.map(([k,v])=>`<tr><td class="pnl-item">${esc(k)}</td><td class="green">${money(v)}</td><td>${sh(v)}</td></tr>`),`<tr class="pnl-total"><td>إجمالي الإيرادات</td><td class="green">${money(revenue)}</td><td>${revenue?"100.00%":"—"}</td></tr>`,`<tr class="pnl-sec"><td colspan="3">المصروفات التشغيلية</td></tr>`,...cats.map(([k,v])=>`<tr><td class="pnl-item">${esc(k)}</td><td class="red">${money(v)}</td><td>${sh(v)}</td></tr>`),`<tr class="pnl-total"><td>إجمالي المصروفات</td><td class="red">${money(expenses)}</td><td>${sh(expenses)}</td></tr>`,`<tr class="pnl-total pnl-net"><td>${net>=0?"صافي الربح التشغيلي":"صافي الخسارة التشغيلية"}</td><td class="${net>=0?"green":"red"}">${money(net)}</td><td>${sh(net)}</td></tr>`];const mo={};const add=(r,f)=>{const d=parseDate(r["التاريخ"]);if(!d)return;const k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");(mo[k]??={label:monthNames[d.getMonth()]+" "+d.getFullYear(),revenue:0,expenses:0,qty:0});f(mo[k]);};rev.forEach(r=>add(r,o=>{o.revenue+=parseNum(r["المبلغ"]);o.qty+=parseNum(r["الكمية"]);}));exp.forEach(r=>add(r,o=>{o.expenses+=parseNum(r["المبلغ"]);}));let cum=0;const mr=Object.keys(mo).sort().map(k=>{const v=mo[k],n=v.revenue-v.expenses;cum+=n;return `<tr><td>${v.label}</td><td>${num(v.qty)}</td><td class="green">${money(v.revenue)}</td><td class="red">${money(v.expenses)}</td><td class="${n>=0?"green":"red"}">${money(n)}</td><td>${v.revenue?(n/v.revenue*100).toFixed(2):"0.00"}%</td><td class="${cum>=0?"green":"red"}">${money(cum)}</td></tr>`;});mr.push(`<tr class="pnl-total"><td>الإجمالي</td><td>${num(qty)}</td><td class="green">${money(revenue)}</td><td class="red">${money(expenses)}</td><td class="${net>=0?"green":"red"}">${money(net)}</td><td>${margin.toFixed(2)}%</td><td></td></tr>`);body=kpis([["إجمالي الإيرادات",money(revenue)+" SAR","green"],["إجمالي المصروفات",money(expenses)+" SAR","red"],[net>=0?"صافي الربح":"صافي الخسارة",money(net)+" SAR",net>=0?"green":"red"],["هامش الربح",margin.toFixed(2)+"%"]])+`<div class="pnl-card">`+card("قائمة الدخل",table(["البند","المبلغ (SAR)","% من الإيرادات"],st))+`</div><div class="pnl-card pnl-month">`+card("الأرباح والخسائر الشهرية",table(["الشهر","الكمية","الإيرادات","المصروفات","الصافي","الهامش","الصافي التراكمي"],mr))+`</div>`;}
  document.getElementById("reportBody").innerHTML=body||'<div class="report-empty">لا توجد بيانات.</div>';
 }
@@ -3511,8 +3511,11 @@ function executiveReceivablesSection(ctx){
     contents.push(`<div class="amc-report-cover amc-mf-cover amc-mf-weekly-cover"><img class="amc-report-cover-logo" src="${logoSrc()}" alt=""><h1>تقرير المصروفات</h1><div class="en">Expenses Report</div><div class="amc-report-info"><div class="amc-report-info-row"><b>المنشأة / الكسارة</b><strong>كسارة العساف</strong></div><div class="amc-report-info-row"><b>الفترة</b><strong class="amc-mf-date amc-mf-week-current">${escHtml(ctx.period||'—')}</strong></div><div class="amc-report-info-row"><b>التصنيف</b><strong>${escHtml(ctx.expCat||'كل التصنيفات')}</strong></div><div class="amc-report-info-row"><b>تاريخ الإعداد</b><strong class="amc-mf-date">${formatDate(new Date())}</strong></div><div class="amc-report-info-row"><b>إعداد</b><strong>أ. محمد فوزي</strong></div><div class="amc-report-info-row"><b>مراجعة</b><strong>أ. أحمد عيد</strong></div></div></div>`);
     const sumRows=ents.map(([k,v],i)=>`<tr><td>${i+1}</td><td>${escHtml(k)}</td><td class="num">${count(v.rows.length)}</td><td class="num amc-report-red">${money(v.sum)}</td><td class="num">${pct(expenses?v.sum/expenses*100:0)}</td></tr>`);
     sumRows.push(`<tr class="total"><td></td><td>الإجمالي</td><td class="num">${count(exp.length)}</td><td class="num amc-report-red">${money(expenses)}</td><td class="num">100.0%</td></tr>`);
-    contents.push(`<h1 class="amc-report-title">تقرير المصروفات</h1><p class="amc-report-subtitle">ملخص المصروفات حسب التصنيف، يليه جدول تفصيلي لحركات كل تصنيف</p><div class="amc-report-kpis">${kpi('إجمالي المصروفات',money(expenses)+' ريال','red')}${kpi('عدد الحركات',count(exp.length),'navy')}${kpi('متوسط الحركة',money(exp.length?expenses/exp.length:0)+' ريال','gold')}${kpi('عدد التصنيفات',count(ents.length),'navy')}</div>${table(['#','التصنيف','عدد الحركات','المبلغ','النسبة'],sumRows)}`);
+    contents.push(`<h1 class="amc-report-title">تقرير المصروفات</h1><p class="amc-report-subtitle">ملخص المصروفات حسب التصنيف، يليه جدول تفصيلي لحركات كل تصنيف</p><div class="amc-report-kpis">${kpi('إجمالي المصروفات',money(expenses)+' ريال','red')}${kpi('عدد الحركات',count(exp.length),'navy')}${kpi('متوسط الحركة',money(exp.length?expenses/exp.length:0)+' ريال','gold')}${kpi('عدد التصنيفات',count(ents.length),'navy')}</div><div class="${ents.length>18?'amc-expx-matrix':''}">${table(['#','التصنيف','عدد الحركات','المبلغ','النسبة'],sumRows)}</div>`);
     /* EGO 2026-12-20: صفحتان لتحليل المصروفات بالأعمدة الجديدة (المجموعة/ثابت ومتغير، ثم المعدات/الموردين) (لو واصلة من Apps Script) */
+    /* EGO 2026-12-21 «نفذ 1:7»: صفحات التحليل الإضافية (amc-exp-insights-v14) */
+    const XP=window.amcExpInsights&&exp.length?window.amcExpInsightsPages(window.amcExpInsights(exp,ctx.rev||[],ctx.from||'',ctx.to||'',(typeof reportData!=='undefined'&&reportData&&reportData.exp)||exp),{table,kpi,escHtml,money,pct}):{notes:[],rest:[]};
+    contents.push(...XP.notes);
     const brk=window.amcExpGroups?window.amcExpGroups(exp,{supTop:8}):null;
     if(brk&&brk.has&&exp.length){
       const bt=(x,limit)=>{const rs=x.rows.slice(0,limit||x.rows.length).map((r,i)=>`<tr><td>${i+1}</td><td>${escHtml(r[0])}</td><td class="num">${count(r[1])}</td><td class="num amc-report-red">${money(r[2])}</td><td class="num">${pct(expenses?r[2]/expenses*100:0)}</td></tr>`);rs.push(`<tr class="total"><td></td><td>الإجمالي</td><td class="num">${count(exp.length)}</td><td class="num amc-report-red">${money(expenses)}</td><td class="num">100.0%</td></tr>`);return `<div class="amc-exp-break-sec">${escHtml(x.title)}</div>${table(['#',x.head,'الحركات','المبلغ','النسبة'],rs)}`;};
@@ -3520,6 +3523,7 @@ function executiveReceivablesSection(ctx){
       contents.push(`<h1 class="amc-report-title">تحليل المصروفات</h1><p class="amc-report-subtitle">حسب المجموعة الرئيسية ونوع التكلفة (ثابت ومتغير)</p>${bt(G[0])}${bt(G[3])}`);
       contents.push(`<h1 class="amc-report-title">تحليل المصروفات — المعدات والموردين</h1><p class="amc-report-subtitle">تكلفة كل معدة / مركز تكلفة، وأعلى الموردين</p>${bt(G[1])}${bt(G[2])}`);
     }
+    contents.push(...XP.rest);
     /* توزيع التصنيفات على الصفحات حسب الارتفاع التقديري (مقاس على صفحة A4):
        صف بسطر واحد 30px وكل سطر إضافي للبيان 18px؛ بداية تصنيف (عنوان + سطر الإجمالي + رأس الجدول) 124px؛
        بداية صفحة "تابع" 85px؛ المساحة المتاحة 946px. إذا انتهى تصنيف وشغلت الصفحة أقل من 70% يبدأ التالي في نفس الصفحة. */
@@ -10246,4 +10250,206 @@ ${(qrCardHtml||bankCardsHtml)?`<div style="margin:10px 44px 0;display:grid;grid-
 .amc-report-page .amc-exp-break-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .amc-report-page .amc-exp-break-sec{font-size:14px;font-weight:800;color:#0b2545;margin:10px 0 4px}
 </style>
+<script id="amc-exp-insights-v14">
+/* EGO 2026-12-21 «نفذ 1:7»: تطوير تقرير المصروفات
+   1) المصروفات × الشهور  2) مقارنة بالفترة السابقة  3) تكلفة كل معدة  4) تحليل الموردين
+   5) تكلفة الرد الواحد  6) ثابت ومتغير ونقطة التعادل  7) ملاحظات وتنبيهات تلقائية
+   الحسابات في amcExpInsights (مشتركة)، والعرض في amcExpInsightsScreen (الشاشة) و amcExpInsightsPages (الطباعة). */
+(function(){
+  const num=v=>{if(typeof v==='number')return v;const n=parseFloat(String(v??'').replace(/,/g,''));return isNaN(n)?0:n;};
+  const amt=r=>num(r['المبلغ']);
+  const dstr=v=>{const s=String(v??'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return m[1]+'-'+m[2].padStart(2,'0')+'-'+m[3].padStart(2,'0');const d=new Date(s);return isNaN(d)?'':d.toISOString().slice(0,10);};
+  const toD=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d));};
+  const fromD=d=>d.toISOString().slice(0,10);
+  const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const monthName=k=>{const [y,m]=k.split('-');return MONTHS[+m-1]+' '+y;};
+  const txt=(r,k,empty)=>String(r[k]??'').trim()||empty;
+  const GROUP='المجموعة الرئيسية',EQUIP='المعدة / مركز التكلفة',SUP='المورد',FV='ثابت / متغير',CAT='التصنيف';
+  const GENERAL='عام الموقع';
+  const EQ_CATS=['قطع غيار','زيوت وشحوم','أجور ورش وفنيين','إطارات وبنشر'];
+
+  function sumBy(rows,keyFn){const o={};rows.forEach(r=>{const k=keyFn(r);(o[k]??={sum:0,count:0,rows:[]});o[k].sum+=amt(r);o[k].count++;o[k].rows.push(r);});return o;}
+  function inRange(rows,from,to){return rows.filter(r=>{const d=dstr(r['التاريخ']);return d&&(!from||d>=from)&&(!to||d<=to);});}
+
+  window.amcExpInsights=function(exp,rev,from,to,allExp){
+    exp=exp||[];rev=rev||[];allExp=allExp||exp;
+    const dates=exp.map(r=>dstr(r['التاريخ'])).filter(Boolean).sort();
+    const f=from||dates[0]||'',t=to||dates[dates.length-1]||'';
+    const total=exp.reduce((a,r)=>a+amt(r),0);
+    const qty=rev.reduce((a,r)=>a+num(r['الكمية']),0),revenue=rev.reduce((a,r)=>a+amt(r),0);
+    const has=exp.some(r=>r&&Object.prototype.hasOwnProperty.call(r,GROUP));
+    const groupOf=r=>txt(r,GROUP,'غير مصنف');
+
+    /* 1) المصروفات × الشهور (المجموعات أعمدة، الشهور صفوف) */
+    const groupTotals=Object.entries(sumBy(exp,groupOf)).sort((a,b)=>b[1].sum-a[1].sum).map(([k])=>k);
+    const monthKeys=[...new Set(exp.map(r=>dstr(r['التاريخ']).slice(0,7)).filter(Boolean))].sort();
+    const mat=monthKeys.map(mk=>{const rows=exp.filter(r=>dstr(r['التاريخ']).startsWith(mk));const by=sumBy(rows,groupOf);const q=rev.filter(r=>dstr(r['التاريخ']).startsWith(mk)).reduce((a,r)=>a+num(r['الكمية']),0);const rv=rev.filter(r=>dstr(r['التاريخ']).startsWith(mk)).reduce((a,r)=>a+amt(r),0);const cap=rows.filter(r=>txt(r,GROUP,'')==='الرأسمالية').reduce((a,r)=>a+amt(r),0);return {key:mk,name:monthName(mk),cap,cells:groupTotals.map(g=>by[g]?by[g].sum:0),total:rows.reduce((a,r)=>a+amt(r),0),qty:q,revenue:rv};});
+    const months=mat.length||1;
+    const matrix={groups:groupTotals,rows:mat,colTotals:groupTotals.map((g,i)=>mat.reduce((a,m)=>a+m.cells[i],0)),total,avg:total/months};
+
+    /* 2) مقارنة بالفترة السابقة (نفس عدد الأيام قبل بداية الفترة مباشرة) */
+    let compare=null;
+    if(f&&t){
+      const days=Math.round((toD(t)-toD(f))/864e5)+1;
+      let pTo=fromD(new Date(toD(f).getTime()-864e5)),pFrom=fromD(new Date(toD(f).getTime()-days*864e5));
+      /* لو الفترة شهور كاملة (من أول الشهر لآخره) نقارن بنفس عدد الشهور الكاملة قبلها */
+      const tN=new Date(toD(t).getTime()+864e5);
+      if(f.slice(8)==='01'&&tN.getUTCDate()===1){
+        const fD=toD(f),nM=(tN.getUTCFullYear()-fD.getUTCFullYear())*12+tN.getUTCMonth()-fD.getUTCMonth();
+        pFrom=fromD(new Date(Date.UTC(fD.getUTCFullYear(),fD.getUTCMonth()-nM,1)));
+      }
+      const pDays=Math.round((toD(pTo)-toD(pFrom))/864e5)+1;
+      const prev=inRange(allExp,pFrom,pTo);
+      const cur=sumBy(exp,groupOf),pv=sumBy(prev,groupOf);
+      const keys=[...new Set([...Object.keys(cur),...Object.keys(pv)])];
+      const rows=keys.map(k=>{const a=cur[k]?cur[k].sum:0,b=pv[k]?pv[k].sum:0;return {k,cur:a,prev:b,diff:a-b,pct:b?((a-b)/b*100):null};}).sort((x,y)=>y.cur-x.cur);
+      const prevTotal=prev.reduce((a,r)=>a+amt(r),0);
+      const curC=sumBy(exp,r=>txt(r,CAT,'غير مصنف')),pvC=sumBy(prev,r=>txt(r,CAT,'غير مصنف'));
+      const catRows=Object.keys(curC).map(k=>{const a=curC[k].sum,b=pvC[k]?pvC[k].sum:0;return {k,cur:a,prev:b,diff:a-b,pct:b?((a-b)/b*100):null};});
+      compare={from:pFrom,to:pTo,days:pDays,hasPrev:prev.length>0,rows,catRows,cur:total,prev:prevTotal,diff:total-prevTotal,pct:prevTotal?((total-prevTotal)/prevTotal*100):null};
+    }
+
+    /* 3) تكلفة كل معدة */
+    const eqMap=sumBy(exp,r=>txt(r,EQUIP,GENERAL));
+    const equip=Object.entries(eqMap).map(([k,v])=>{const parts=EQ_CATS.map(c=>v.rows.filter(r=>txt(r,CAT,'')===c).reduce((a,r)=>a+amt(r),0));return {k,count:v.count,sum:v.sum,parts,other:v.sum-parts.reduce((a,b)=>a+b,0)};})
+      .sort((a,b)=>(a.k===GENERAL)-(b.k===GENERAL)||b.sum-a.sum);
+
+    /* 4) تحليل الموردين */
+    const supMap=sumBy(exp,r=>txt(r,SUP,'غير محدد'));
+    const suppliers=Object.entries(supMap).map(([k,v])=>({k,count:v.count,sum:v.sum,avg:v.count?v.sum/v.count:0,last:v.rows.map(r=>dstr(r['التاريخ'])).sort().pop()||''})).sort((a,b)=>b.sum-a.sum);
+
+    /* 5) تكلفة الرد الواحد (من غير المصروفات الرأسمالية لأنها مش تكلفة تشغيل) */
+    const isCap=r=>txt(r,GROUP,'')==='الرأسمالية';
+    const capital=exp.filter(isCap).reduce((a,r)=>a+amt(r),0),opTotal=total-capital;
+    const perLoad=qty?{qty,revenue,capital,price:revenue/qty,cost:opTotal/qty,margin:(revenue-opTotal)/qty,groups:groupTotals.map((g,i)=>({k:g,sum:matrix.colTotals[i],perLoad:matrix.colTotals[i]/qty}))}:null;
+
+    /* 6) ثابت ومتغير ونقطة التعادل */
+    const fvMap=sumBy(exp.filter(r=>!isCap(r)),r=>txt(r,FV,'غير محدد'));
+    const fixed=fvMap['ثابت']?fvMap['ثابت'].sum:0,variable=fvMap['متغير']?fvMap['متغير'].sum:0,unknownFv=fvMap['غير محدد']?fvMap['غير محدد'].sum:0;
+    let breakeven=null;
+    if(qty){
+      const price=revenue/qty,varPer=variable/qty,contrib=price-varPer,fixedMonthly=fixed/months;
+      breakeven={fixed,variable,unknownFv,capital,months,fixedMonthly,varPer,price,contrib,beQty:contrib>0?fixedMonthly/contrib:null,actualMonthlyQty:qty/months};
+    }
+
+    /* 7) ملاحظات وتنبيهات */
+    const top10=exp.slice().sort((a,b)=>amt(b)-amt(a)).slice(0,10);
+    const notes=[];
+    const unc=exp.filter(r=>txt(r,CAT,'غير مصنف')==='غير مصنف');
+    if(unc.length)notes.push({lvl:'red',t:`فيه ${unc.length} حركة «غير مصنف» بإجمالي ${unc.reduce((a,r)=>a+amt(r),0).toFixed(2)} ريال، محتاجة تصنيف.`});
+    if(compare&&compare.hasPrev){
+      compare.catRows.filter(x=>x.prev>0&&x.pct!==null&&x.pct>=20&&x.diff>=500).sort((a,b)=>b.diff-a.diff).slice(0,6)
+        .forEach(x=>notes.push({lvl:'gold',k:x.k,t:`«${x.k}» زاد ${x.pct.toFixed(0)}% عن الفترة السابقة (+${x.diff.toFixed(2)} ريال).`}));
+      compare.catRows.filter(x=>x.prev===0&&x.cur>=1000).sort((a,b)=>b.cur-a.cur).slice(0,3)
+        .forEach(x=>notes.push({lvl:'gold',t:`«${x.k}» ظهر في الفترة دي بـ ${x.cur.toFixed(2)} ريال ومكانش موجود في الفترة السابقة.`}));
+      if(compare.pct!==null)notes.push({lvl:compare.diff>0?'gold':'green',t:`إجمالي المصروفات ${compare.diff>0?'زاد':'قل'} ${Math.abs(compare.pct).toFixed(1)}% عن الفترة السابقة (${compare.prev.toFixed(2)} ← ${compare.cur.toFixed(2)} ريال).`});
+    }
+    const supUnknown=supMap['غير محدد'];if(supUnknown&&supUnknown.count)notes.push({lvl:'navy',t:`${supUnknown.count} حركة موردها «غير محدد» بإجمالي ${supUnknown.sum.toFixed(2)} ريال.`});
+    const gen=eqMap[GENERAL];if(gen){const parts=gen.rows.filter(r=>EQ_CATS.includes(txt(r,CAT,'')));if(parts.length)notes.push({lvl:'navy',t:`${parts.length} حركة صيانة (قطع غيار/زيوت/أجور/إطارات) مسجلة على «${GENERAL}» بإجمالي ${parts.reduce((a,r)=>a+amt(r),0).toFixed(2)} ريال، تحديد المعدة بيوضح تكلفة كل معدة.`});}
+    if(breakeven&&breakeven.beQty!=null)notes.push({lvl:breakeven.actualMonthlyQty>=breakeven.beQty?'green':'red',t:`نقطة التعادل ${Math.ceil(breakeven.beQty).toLocaleString('en-US')} رد في الشهر، والمتوسط الفعلي ${Math.round(breakeven.actualMonthlyQty).toLocaleString('en-US')} رد.`});
+    if(!notes.length)notes.push({lvl:'green',t:'مفيش ملاحظات غير عادية في الفترة دي.'});
+
+    return {has,from:f,to:t,total,count:exp.length,matrix,compare,equip,suppliers,perLoad,breakeven,top10,notes};
+  };
+
+  const RND=v=>Math.round(v||0).toLocaleString('en-US');
+  const pctTxt=(a,b)=>b?(a/b*100).toFixed(1)+'%':'0.0%';
+  const diffPct=x=>x.pct===null?(x.cur?'جديد':'—'):((x.pct>0?'+':'')+x.pct.toFixed(1)+'%');
+  const SUP_TOP=15;
+
+  /* ---------- الشاشة ---------- */
+  window.amcExpInsightsScreen=function(X){
+    if(!X||!X.count)return '';
+    const M=v=>money(v),N=v=>num2(v),E=s=>esc(s);
+    function num2(v){return Number(v||0).toLocaleString('en-US');}
+    let h='<div class="amc-expx">';
+    // 7) ملاحظات
+    h+=`<div class="report-card amc-expx-notes"><h3>ملاحظات وتنبيهات تلقائية</h3><ul>${X.notes.map(n=>`<li class="${n.lvl}">${E(n.t)}</li>`).join('')}</ul></div>`;
+    // 1) المصروفات × الشهور
+    const m=X.matrix;
+    h+=card('المصروفات × الشهور (حسب المجموعة الرئيسية)',table(['الشهر',...m.groups.map(E),'الإجمالي'],m.rows.map(r=>`<tr><td class="nw">${E(r.name)}</td>${r.cells.map(c=>`<td>${c?RND(c):'-'}</td>`).join('')}<td><b>${RND(r.total)}</b></td></tr>`).concat([`<tr class="exp-cat-total"><td>الإجمالي</td>${m.colTotals.map(c=>`<td>${RND(c)}</td>`).join('')}<td>${RND(m.total)}</td></tr>`,`<tr class="exp-cat-total"><td>المتوسط الشهري</td>${m.colTotals.map(c=>`<td>${RND(c/(m.rows.length||1))}</td>`).join('')}<td>${RND(m.avg)}</td></tr>`]))+'<p class="amc-expx-hint">المبالغ مقرّبة لأقرب ريال.</p>');
+    // 2) مقارنة
+    const c=X.compare;
+    if(c)h+=card(`مقارنة بالفترة السابقة (${E(c.from)} إلى ${E(c.to)})`,!c.hasPrev?'<div class="report-empty">مفيش بيانات مصروفات في الفترة السابقة.</div>':table(['المجموعة','الفترة الحالية','الفترة السابقة','الفرق','التغير'],c.rows.map(x=>`<tr class="${x.pct!==null&&x.pct>=20?'amc-expx-up':''}"><td>${E(x.k)}</td><td>${M(x.cur)}</td><td>${M(x.prev)}</td><td class="${x.diff>0?'red':'green'}">${M(x.diff)}</td><td class="${x.diff>0?'red':'green'}">${diffPct(x)}</td></tr>`).concat([`<tr class="exp-cat-total"><td>الإجمالي</td><td>${M(c.cur)}</td><td>${M(c.prev)}</td><td>${M(c.diff)}</td><td>${diffPct(c)}</td></tr>`])));
+    // 5 + 6) تكلفة الرد ونقطة التعادل
+    const P=X.perLoad,B=X.breakeven;
+    if(P&&B){
+      h+=card('تكلفة الرد الواحد ونقطة التعادل',kpis([['الكمية المباعة',N(Math.round(P.qty))+' رد'],['متوسط سعر الرد',M(P.price)+' ريال'],['تكلفة الرد (تشغيل)',M(P.cost)+' ريال','red'],['صافي الرد',M(P.margin)+' ريال',P.margin>=0?'green':'red'],['ثابت شهري (متوسط)',M(B.fixedMonthly)+' ريال'],['متغير لكل رد',M(B.varPer)+' ريال'],['نقطة التعادل',B.beQty!=null?N(Math.ceil(B.beQty))+' رد/شهر':'—'],['المتوسط الفعلي',N(Math.round(B.actualMonthlyQty))+' رد/شهر',B.beQty!=null&&B.actualMonthlyQty>=B.beQty?'green':'red']])
+        +`<div class="amc-expx-two">${table(['المجموعة','المبلغ','تكلفة الرد'],P.groups.map(g=>`<tr><td>${E(g.k)}</td><td>${M(g.sum)}</td><td>${M(g.perLoad)}</td></tr>`))}${table(['الشهر','المصروفات','الكمية','تكلفة الرد','سعر الرد'],m.rows.map(r=>`<tr><td class="nw">${E(r.name)}</td><td>${M(r.total)}</td><td>${N(Math.round(r.qty))}</td><td>${r.qty?M((r.total-r.cap)/r.qty):'—'}</td><td>${r.qty?M(r.revenue/r.qty):'—'}</td></tr>`))}</div>`
+        +`<p class="amc-expx-hint">ثابت ${M(B.fixed)} • متغير ${M(B.variable)}${B.unknownFv?` • غير محدد ${M(B.unknownFv)}`:''} ريال خلال ${B.months} شهر${B.capital?` • المصروفات الرأسمالية (${M(B.capital)} ريال) مش داخلة في تكلفة الرد ولا نقطة التعادل`:''}. نقطة التعادل = الثابت الشهري ÷ (سعر الرد − المتغير لكل رد).</p>`);
+    }
+    // 3) المعدات
+    h+=card('تكلفة كل معدة',table(['المعدة',...EQ_CATS,'أخرى','الإجمالي','الحركات'],X.equip.map(e=>`<tr class="${e.k===GENERAL?'amc-expx-muted':''}"><td>${E(e.k)}</td>${e.parts.map(p=>`<td>${p?M(p):'-'}</td>`).join('')}<td>${e.other?M(e.other):'-'}</td><td><b>${M(e.sum)}</b></td><td>${N(e.count)}</td></tr>`)));
+    // 4) الموردين
+    const S=X.suppliers,top=S.slice(0,SUP_TOP),rest=S.slice(SUP_TOP);
+    const srows=top.map((s,i)=>`<tr><td>${i+1}</td><td>${E(s.k)}</td><td>${N(s.count)}</td><td>${M(s.sum)}</td><td>${M(s.avg)}</td><td>${pctTxt(s.sum,X.total)}</td><td class="nw">${E(s.last)}</td></tr>`);
+    if(rest.length)srows.push(`<tr><td></td><td>باقي الموردين (${rest.length})</td><td>${N(rest.reduce((a,s)=>a+s.count,0))}</td><td>${M(rest.reduce((a,s)=>a+s.sum,0))}</td><td></td><td>${pctTxt(rest.reduce((a,s)=>a+s.sum,0),X.total)}</td><td></td></tr>`);
+    h+=card('تحليل الموردين',table(['#','المورد','عدد الفواتير','الإجمالي','متوسط الفاتورة','النسبة','آخر تعامل'],srows));
+    // 7) أكبر 10 مصروفات
+    h+=card('أكبر 10 مصروفات في الفترة',table(['#','التاريخ','البيان','التصنيف','المبلغ'],X.top10.map((r,i)=>`<tr><td>${i+1}</td><td class="nw">${E(dstr(r['التاريخ']))}</td><td class="desc">${E(r['البيان']||'—')}</td><td>${E(r[CAT]||'—')}</td><td>${M(amt(r))}</td></tr>`)));
+    return h+'</div>';
+  };
+
+  /* ---------- الطباعة ---------- */
+  window.amcExpInsightsPages=function(X,U){
+    if(!X||!X.count)return {notes:[],rest:[]};
+    const {table,kpi,escHtml:E,money:M,pct}=U;
+    const N=v=>Number(v||0).toLocaleString('en-US');
+    const out={notes:[],rest:[]};
+    out.notes.push(`<h1 class="amc-report-title">ملاحظات وتنبيهات</h1><p class="amc-report-subtitle">ملاحظات تلقائية من بيانات الفترة، وأكبر 10 مصروفات</p><ul class="amc-expx-pnotes">${X.notes.map(n=>`<li class="${n.lvl}">${E(n.t)}</li>`).join('')}</ul><div class="amc-exp-break-sec">أكبر 10 مصروفات</div><div class="amc-exp-cat-table">${table(['#','التاريخ','البيان','التصنيف','المبلغ (ريال)'],X.top10.map((r,i)=>`<tr><td class="nw">${i+1}</td><td class="nw amc-mf-date">${E(dstr(r['التاريخ']))}</td><td class="desc">${E(r['البيان']||'—')}</td><td class="nw">${E(r[CAT]||'—')}</td><td class="nw num amc-report-red">${M(amt(r))}</td></tr>`))}</div>`);
+    // 1) الشهور × المجموعات (16 شهر لكل صفحة)
+    const m=X.matrix,MPP=16;
+    for(let i=0;i<Math.max(1,m.rows.length);i+=MPP){
+      const ch=m.rows.slice(i,i+MPP),last=i+MPP>=m.rows.length;
+      const rows=ch.map(r=>`<tr><td class="nw">${E(r.name)}</td>${r.cells.map(c=>`<td class="num">${c?RND(c):'-'}</td>`).join('')}<td class="num amc-report-red"><b>${RND(r.total)}</b></td></tr>`);
+      if(last){rows.push(`<tr class="total"><td>الإجمالي</td>${m.colTotals.map(c=>`<td class="num">${RND(c)}</td>`).join('')}<td class="num amc-report-red">${RND(m.total)}</td></tr>`);rows.push(`<tr class="total"><td>المتوسط الشهري</td>${m.colTotals.map(c=>`<td class="num">${RND(c/(m.rows.length||1))}</td>`).join('')}<td class="num">${RND(m.avg)}</td></tr>`);}
+      out.rest.push(`<h1 class="amc-report-title">المصروفات × الشهور${i?' — تابع':''}</h1><p class="amc-report-subtitle">إجمالي كل مجموعة رئيسية في كل شهر، مع الإجمالي والمتوسط الشهري • المبالغ مقرّبة لأقرب ريال</p><div class="amc-expx-matrix">${table(['الشهر',...m.groups.map(E),'الإجمالي'],rows)}</div>`);
+    }
+    // 2) المقارنة
+    const c=X.compare;
+    if(c){
+      const rows=c.rows.map(x=>`<tr${x.pct!==null&&x.pct>=20?' class="amc-expx-up"':''}><td>${E(x.k)}</td><td class="num">${M(x.cur)}</td><td class="num">${M(x.prev)}</td><td class="num ${x.diff>0?'amc-report-red':'amc-report-green'}">${M(x.diff)}</td><td class="num ${x.diff>0?'amc-report-red':'amc-report-green'}">${diffPct(x)}</td></tr>`);
+      rows.push(`<tr class="total"><td>الإجمالي</td><td class="num">${M(c.cur)}</td><td class="num">${M(c.prev)}</td><td class="num">${M(c.diff)}</td><td class="num">${diffPct(c)}</td></tr>`);
+      const cats=c.catRows.slice().sort((a,b)=>b.diff-a.diff).slice(0,10).map(x=>`<tr${x.pct!==null&&x.pct>=20?' class="amc-expx-up"':''}><td>${E(x.k)}</td><td class="num">${M(x.cur)}</td><td class="num">${M(x.prev)}</td><td class="num ${x.diff>0?'amc-report-red':'amc-report-green'}">${M(x.diff)}</td><td class="num">${diffPct(x)}</td></tr>`);
+      out.rest.push(`<h1 class="amc-report-title">مقارنة بالفترة السابقة</h1><p class="amc-report-subtitle">الفترة السابقة: ${E(c.from)} إلى ${E(c.to)} (${c.days} يوم) • الملوّن زاد 20% أو أكثر</p>${c.hasPrev?`<div class="amc-report-kpis">${kpi('الفترة الحالية',M(c.cur)+' ريال','red')}${kpi('الفترة السابقة',M(c.prev)+' ريال','navy')}${kpi('الفرق',M(c.diff)+' ريال',c.diff>0?'red':'green')}${kpi('التغير',diffPct(c),'gold')}</div><div class="amc-exp-break-sec">حسب المجموعة الرئيسية</div>${table(['المجموعة','الحالية','السابقة','الفرق','التغير'],rows)}<div class="amc-exp-break-sec">أكبر 10 تصنيفات زيادة</div>${table(['التصنيف','الحالية','السابقة','الفرق','التغير'],cats)}`:'<p>مفيش بيانات مصروفات في الفترة السابقة.</p>'}`);
+    }
+    // 5 + 6)
+    const P=X.perLoad,B=X.breakeven;
+    if(P&&B){
+      out.rest.push(`<h1 class="amc-report-title">تكلفة الرد ونقطة التعادل</h1><p class="amc-report-subtitle">المصروفات مقسومة على الكمية المباعة، والتكاليف الثابتة والمتغيرة</p><div class="amc-report-kpis">${kpi('الكمية المباعة',N(Math.round(P.qty))+' رد','navy')}${kpi('متوسط سعر الرد',M(P.price)+' ريال','green')}${kpi('تكلفة الرد',M(P.cost)+' ريال','red')}${kpi('صافي الرد',M(P.margin)+' ريال',P.margin>=0?'green':'red')}</div><div class="amc-report-kpis">${kpi('ثابت شهري',M(B.fixedMonthly)+' ريال','navy')}${kpi('متغير لكل رد',M(B.varPer)+' ريال','gold')}${kpi('نقطة التعادل',B.beQty!=null?N(Math.ceil(B.beQty))+' رد/شهر':'—','red')}${kpi('المتوسط الفعلي',N(Math.round(B.actualMonthlyQty))+' رد/شهر',B.beQty!=null&&B.actualMonthlyQty>=B.beQty?'green':'red')}</div><div class="amc-exp-break-pair"><div><div class="amc-exp-break-sec">تكلفة الرد حسب المجموعة</div>${table(['المجموعة','المبلغ','للرد'],P.groups.map(g=>`<tr><td>${E(g.k)}</td><td class="num">${M(g.sum)}</td><td class="num amc-report-red">${M(g.perLoad)}</td></tr>`))}</div><div><div class="amc-exp-break-sec">تكلفة الرد شهريًا</div>${table(['الشهر','الكمية','تكلفة','سعر'],m.rows.slice(-12).map(r=>`<tr><td class="nw">${E(r.name)}</td><td class="num">${N(Math.round(r.qty))}</td><td class="num amc-report-red">${r.qty?M((r.total-r.cap)/r.qty):'—'}</td><td class="num amc-report-green">${r.qty?M(r.revenue/r.qty):'—'}</td></tr>`))}</div></div><p class="amc-expx-hint">ثابت ${M(B.fixed)} • متغير ${M(B.variable)}${B.unknownFv?` • غير محدد ${M(B.unknownFv)}`:''} ريال خلال ${B.months} شهر${B.capital?` • المصروفات الرأسمالية (${M(B.capital)} ريال) مش داخلة في تكلفة الرد ولا نقطة التعادل`:''}. نقطة التعادل = الثابت الشهري ÷ (سعر الرد − المتغير لكل رد).</p>`);
+    }
+    // 3) المعدات
+    const EPP=22;
+    for(let i=0;i<X.equip.length;i+=EPP){
+      const rows=X.equip.slice(i,i+EPP).map(e=>`<tr><td>${E(e.k)}</td>${e.parts.map(p=>`<td class="num">${p?M(p):'-'}</td>`).join('')}<td class="num">${e.other?M(e.other):'-'}</td><td class="num amc-report-red"><b>${M(e.sum)}</b></td><td class="num">${N(e.count)}</td></tr>`);
+      out.rest.push(`<h1 class="amc-report-title">تكلفة كل معدة${i?' — تابع':''}</h1><p class="amc-report-subtitle">مرتبة من الأعلى تكلفة • «${GENERAL}» في الآخر لأنها مصروفات عامة</p><div class="amc-expx-matrix">${table(['المعدة',...EQ_CATS,'أخرى','الإجمالي','الحركات'],rows)}</div>`);
+    }
+    // 4) الموردين
+    const S=X.suppliers,top=S.slice(0,25),rest=S.slice(25);
+    const srows=top.map((s,i)=>`<tr><td class="nw">${i+1}</td><td>${E(s.k)}</td><td class="num">${N(s.count)}</td><td class="num amc-report-red">${M(s.sum)}</td><td class="num">${M(s.avg)}</td><td class="num">${pct(X.total?s.sum/X.total*100:0)}</td><td class="nw amc-mf-date">${E(s.last)}</td></tr>`);
+    if(rest.length)srows.push(`<tr><td></td><td>باقي الموردين (${rest.length})</td><td class="num">${N(rest.reduce((a,s)=>a+s.count,0))}</td><td class="num amc-report-red">${M(rest.reduce((a,s)=>a+s.sum,0))}</td><td></td><td class="num">${pct(X.total?rest.reduce((a,s)=>a+s.sum,0)/X.total*100:0)}</td><td></td></tr>`);
+    out.rest.push(`<h1 class="amc-report-title">تحليل الموردين</h1><p class="amc-report-subtitle">أعلى 25 مورد: عدد الفواتير، والإجمالي، ومتوسط الفاتورة، وآخر تعامل</p><div class="amc-expx-matrix">${table(['#','المورد','الفواتير','الإجمالي','متوسط الفاتورة','النسبة','آخر تعامل'],srows)}</div>`);
+    return out;
+  };
+})();
+</script>
+<style id="amc-exp-insights-style">
+.amc-expx .report-card{margin:16px 0}
+.amc-expx .report-table td.nw{white-space:nowrap}
+.amc-expx-notes ul{margin:6px 0 0;padding:0 18px;line-height:1.9}
+.amc-expx-notes li.red{color:#b42318}.amc-expx-notes li.gold{color:#9a6700}.amc-expx-notes li.green{color:#067647}.amc-expx-notes li.navy{color:#0b2545}
+.amc-expx-up td{background:#fff4e5}
+.amc-expx-muted td{color:#667085}
+.amc-expx-two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px}
+@media(max-width:900px){.amc-expx-two{grid-template-columns:1fr}}
+.amc-expx-hint{font-size:12px;color:#667085;margin:8px 0 0}
+.amc-report-page .amc-expx-matrix .amc-report-table{font-size:10.5px!important}
+.amc-report-page .amc-expx-matrix .amc-report-table th,.amc-report-page .amc-expx-matrix .amc-report-table td{padding:3px 5px!important;font-size:10.5px!important;line-height:1.35!important}
+.amc-report-page .amc-expx-matrix td.num{white-space:nowrap}
+.amc-report-page .amc-expx-pnotes{margin:6px 0 12px;padding:0 18px;line-height:1.8;font-size:13px}
+.amc-report-page .amc-expx-pnotes li.red{color:#b42318}.amc-report-page .amc-expx-pnotes li.gold{color:#9a6700}.amc-report-page .amc-expx-pnotes li.green{color:#067647}
+.amc-report-page tr.amc-expx-up td{background:#fff4e5}
+.amc-report-page .amc-expx-hint{font-size:11px;color:#475467;margin-top:8px}
+</style>
+
 </html>
